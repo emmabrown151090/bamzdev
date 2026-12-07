@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator HTML + Konverter Google Drive</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .app-description {
+            background-color: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #1a73e8;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 0;
+        }
+        
+        .tab-btn {
+            padding: 12px 25px;
+            background-color: #f1f3f4;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: #5f6368;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background-color: #1a73e8;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .section-title {
+            margin-top: 0;
+            color: #1a73e8;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: vertical;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .replacements-container {
+            margin-top: 20px;
+        }
+        
+        .replacement-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .replacement-input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        button {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #0d62d9;
+        }
+        
+        .button-secondary {
+            background-color: #5f6368;
+        }
+        
+        .button-secondary:hover {
+            background-color: #4a4d52;
+        }
+        
+        .button-success {
+            background-color: #34a853;
+        }
+        
+        .button-success:hover {
+            background-color: #2e8b47;
+        }
+        
+        .button-warning {
+            background-color: #f9ab00;
+        }
+        
+        .button-warning:hover {
+            background-color: #e09900;
+        }
+        
+        .button-danger {
+            background-color: #ea4335;
+        }
+        
+        .button-danger:hover {
+            background-color: #d33426;
+        }
+        
+        .button-info {
+            background-color: #4285f4;
+        }
+        
+        .button-info:hover {
+            background-color: #3367d6;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .output-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .download-options {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .counter {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .example {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .example code {
+            background-color: #f1f3f4;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        
+        /* Style untuk hasil multiple */
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .result-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #1a73e8;
+            font-size: 0.9rem;
+        }
+        
+        .result-content {
+            font-family: monospace;
+            font-size: 12px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .copy-result-btn {
+            background-color: #34a853;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .mode-btn {
+            padding: 8px 15px;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            border: 1px solid #d2e3fc;
+        }
+        
+        .mode-btn.active {
+            background-color: #1a73e8;
+            color: white;
+        }
+        
+        .output-mode {
+            display: none;
+        }
+        
+        .output-mode.active {
+            display: block;
+        }
+        
+        .bulk-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .template-tag {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .template-input {
+            margin-top: 15px;
+        }
+        
+        .template-input label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .filename-pattern {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .filename-pattern input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        .filename-example {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .download-individual-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border: 1px solid #c2dbfc;
+        }
+        
+        .file-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .download-file-btn {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        
+        /* Google Drive Converter Styles */
+        .drive-converter {
+            margin-top: 20px;
+        }
+        
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .size-btn {
+            padding: 8px 15px;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            border: 1px solid #d2e3fc;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .size-btn.active {
+            background-color: #1a73e8;
+            color: white;
+        }
+        
+        .drive-input-area {
+            margin-top: 15px;
+        }
+        
+        .drive-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+        
+        .drive-example {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .drive-example code {
+            background-color: #e8f0fe;
+            padding: 2px 5px;
+            border-radius: 3px;
+            display: block;
+            margin: 5px 0;
+        }
+        
+        .converted-result {
+            background-color: #e8f5e8;
+            border: 1px solid #34a853;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .converted-url {
+            color: #1a73e8;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .converted-preview {
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .converted-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .batch-converter {
+            margin-top: 20px;
+        }
+        
+        .batch-input {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+        
+        .batch-result {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .batch-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+            font-size: 0.85rem;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 3px solid #1a73e8;
+        }
+        
+        .batch-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .original-url {
+            color: #666;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+        
+        .converted-url-batch {
+            color: #1a73e8;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+        
+        .batch-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        
+        .batch-action-btn {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 3px;
+        }
+        
+        .drive-info {
+            background-color: #f0f7ff;
+            border-left: 4px solid #1a73e8;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .link-counter {
+            display: inline-block;
+            background: #34a853;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        
+        .link-status {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .status-success {
+            background: #e8f5e8;
+            color: #34a853;
+        }
+        
+        .status-error {
+            background: #fce8e6;
+            color: #ea4335;
+        }
+        
+        .progress-container {
+            margin: 15px 0;
+            background: #f1f3f4;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #1a73e8;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Generator HTML + Konverter Google Drive (100 Links)</h1>
+            <p class="subtitle">Ganti teks HTML & konversi 1-100 link Google Drive ke format thumbnail</p>
+        </header>
+        
+        <div class="app-description">
+            <p><strong>Dua Fitur Utama:</strong> 1) Generator penggantian teks HTML dengan output multiple, 2) Konverter 1-100 link Google Drive ke thumbnail dengan copy individual atau massal.</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="html-generator">Generator HTML</button>
+            <button class="tab-btn" data-tab="drive-converter">Konverter Google Drive (100 Links)</button>
+        </div>
+        
+        <!-- Tab 1: Generator HTML -->
+        <div id="html-generator" class="tab-content active">
+            <div class="main-content">
+                <div class="input-section">
+                    <h3 class="section-title">Input HTML</h3>
+                    <textarea id="htmlInput" placeholder="Tempel kode HTML Anda di sini...">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIDEO PLAYER</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #111;
+            overflow-y: auto;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 10px;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+        }
+        
+        /* Container utama */
+        .main-container {
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        /* Header dengan tombol Telegram */
+        .header-section {
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Container utama untuk gambar + tombol PLAY NOW */
+        .image-play-container {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Bagian gambar dengan rasio 9:16 */
+        .image-section {
+            width: 100%;
+            position: relative;
+            background-color: #000;
+        }
+        
+        .image-frame {
+            width: 100%;
+            height: 0;
+            padding-bottom: 155%; /* Dikurangi agar ada ruang untuk tombol PLAY NOW */
+            position: relative;
+        }
+        
+        /* Gambar yang akan menyesuaikan dengan bingkai */
+        .scaled-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+        
+        /* Fake Play Button di tengah gambar - Warna hitam dengan background putih */
+        .fake-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.95); /* Background putih */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            z-index: 5;
+            /* Hapus semua efek transisi dan hover */
+            transition: none;
+        }
+        
+        /* Hapus efek hover */
+        .fake-play-btn:hover {
+            transform: translate(-50%, -50%); /* Tetap di posisi yang sama */
+            background-color: rgba(255, 255, 255, 0.95); /* Tetap putih */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); /* Tetap shadow sama */
+        }
+        
+        /* Ikon play warna hitam */
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-top: 18px solid transparent;
+            border-bottom: 18px solid transparent;
+            border-left: 28px solid #000000; /* Warna hitam */
+            margin-left: 8px;
+        }
+        
+        /* Bagian tombol PLAY NOW dalam bingkai yang sama */
+        .play-now-section {
+            background: linear-gradient(135deg, #800020 0%, #b0002d 100%);
+            width: 100%;
+            text-align: center;
+            padding: 18px 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Tombol PLAY NOW dalam bingkai */
+        .playnow-btn {
+            color: white;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            width: 100%;
+            text-align: center;
+            background: transparent;
+            letter-spacing: 0.5px;
+        }
+        
+        .play-now-section:hover {
+            background: linear-gradient(135deg, #900024 0%, #c00032 100%);
+        }
+        
+        /* Section untuk tombol Download (terpisah) */
+        .download-section {
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        /* Style untuk tombol Telegram dan Download */
+        .styled-btn {
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Tombol Telegram */
+        .telegram-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .telegram-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        /* Tombol Download */
+        .download-btn {
+            background: linear-gradient(135deg, #4285F4 0%, #34A853 100%);
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(66, 133, 244, 0.5);
+        }
+        
+        /* Efek shimmer untuk tombol Telegram */
+        .shimmer-effect {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .telegram-btn:hover .shimmer-effect {
+            left: 100%;
+        }
+        
+        /* Ikon untuk tombol */
+        .fas, .fab {
+            margin-right: 12px;
+            font-size: 20px;
+        }
+        
+        /* Untuk perangkat mobile */
+        @media (max-width: 480px) {
+            .main-container {
+                max-width: 95%;
+                gap: 15px;
+            }
+            
+            .styled-btn {
+                padding: 15px 25px;
+                font-size: 15px;
+            }
+            
+            .play-now-section {
+                padding: 16px 15px;
+            }
+            
+            .playnow-btn {
+                font-size: 16px;
+            }
+            
+            .fake-play-btn {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .play-icon {
+                border-top: 15px solid transparent;
+                border-bottom: 15px solid transparent;
+                border-left: 24px solid #000000;
+                margin-left: 7px;
+            }
+            
+            .fas, .fab {
+                margin-right: 10px;
+                font-size: 18px;
+            }
+        }
+        
+        /* Untuk tablet dan desktop kecil */
+        @media (min-width: 768px) {
+            .main-container {
+                max-width: 400px;
+            }
+            
+            body {
+                padding: 30px 20px;
+            }
+        }
+        
+        /* Animasi fade in */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header-section, .image-play-container, .download-section {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .header-section { animation-delay: 0.1s; }
+        .image-play-container { animation-delay: 0.2s; }
+        .download-section { animation-delay: 0.3s; }
+    </style>
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Add Montserrat font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="main-container">
+        <!-- SECTION 1: JOIN TELEGRAM (ATAS) -->
+        <div class="header-section">
+            <a href="https://t.me/videycovirall" class="styled-btn telegram-btn" onclick="openExternal(event, this.href)">
+                <i class="fab fa-telegram"></i> Join Telegram
+                <span class="shimmer-effect"></span>
+            </a>
+        </div>
+        
+        <!-- SECTION 2: GAMBAR + PLAY NOW DALAM SATU BINGKAI -->
+        <div class="image-play-container">
+            <!-- Bagian gambar dengan fake play button -->
+            <div class="image-section">
+                <div class="image-frame">
+                    <!-- Gambar dengan rasio 9:16 -->
+                    <!-- GANTI LINK GAMBAR DI BAWAH INI -->
+                    <img 
+                        src="https://{LINK GAMBAR}" 
+                        alt="Preview Content" 
+                        class="scaled-image"
+                        id="mainImage"
+                        onerror="this.src='https://images.unsplash.com/photo-1614149162883-504ce4d13909?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80'"
+                    >
+                    
+                    <!-- Fake Play Button di tengah gambar - Background putih, ikon hitam -->
+                    <div class="fake-play-btn" onclick="handlePlayClick()">
+                        <div class="play-icon"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bagian tombol PLAY NOW dalam bingkai yang sama -->
+            <div class="play-now-section" onclick="handlePlayClick()">
+                <a href="https://levitydinerdowny.com/y3b63bcbuq?key=f42e0d25316b52c7b7bd32078788406d" class="playnow-btn" onclick="openExternal(event, this.href)">
+                    <i class="fas fa-play-circle"></i> PLAY NOW
+                </a>
+            </div>
+        </div>
+        
+        <!-- SECTION 3: TOMBOL DOWNLOAD FILE (TERPISAH) -->
+        <div class="download-section">
+            <a href="https://levitydinerdowny.com/dwjmue3ue?key=77fd3f8a4fa4b5ebf9d9155f78728cc5" class="styled-btn download-btn" onclick="openExternal(event, this.href)">
+                <i class="fas fa-download"></i> Download File
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk menangani klik fake play button dan tombol PLAY NOW
+        function handlePlayClick() {
+            const playUrl = "https://levitydinerdowny.com/y3b63bcbuq?key=f42e0d25316b52c7b7bd32078788406d";
+            openExternal(new Event('click'), playUrl);
+        }
+        
+        // Fungsi untuk membuka link di browser eksternal
+        function openExternal(event, url) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            // Cek jika aplikasi berjalan di dalam WebView
+            if (window.Android && typeof window.Android.openInBrowser === 'function') {
+                // Untuk Android WebView
+                window.Android.openInBrowser(url);
+            } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openInBrowser) {
+                // Untuk iOS WebView
+                window.webkit.messageHandlers.openInBrowser.postMessage(url);
+            } else if (window.ReactNativeWebView) {
+                // Untuk React Native WebView
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'OPEN_EXTERNAL',
+                    url: url
+                }));
+            } else {
+                // Fallback untuk browser biasa
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+            
+            return false;
+        }
+
+        // Menambahkan event listener untuk semua link dengan href
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('a[href]');
+            links.forEach(link => {
+                // Skip jika sudah ada onclick handler
+                if (!link.getAttribute('onclick')) {
+                    link.addEventListener('click', function(e) {
+                        const href = this.getAttribute('href');
+                        if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+                            openExternal(e, href);
+                        }
+                    });
+                }
+            });
+            
+            // Mengoptimalkan gambar untuk layar
+            const img = document.getElementById('mainImage');
+            if (img) {
+                // Memastikan gambar dimuat dengan benar
+                img.onload = function() {
+                    console.log('Image loaded successfully');
+                };
+                
+                // Fallback jika gambar gagal dimuat
+                img.onerror = function() {
+                    console.log('Image failed to load, using fallback');
+                };
+            }
+            
+            // Tambahkan efek hover untuk semua tombol
+            const buttons = document.querySelectorAll('.styled-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Tambahkan efek hover untuk section PLAY NOW
+            const playNowSection = document.querySelector('.play-now-section');
+            if (playNowSection) {
+                playNowSection.addEventListener('mouseenter', function() {
+                    this.style.cursor = 'pointer';
+                });
+            }
+        });
+    </script>
+</body>
+</html></textarea>
+                    
+                    <div class="template-input">
+                        <label>Kata Kunci yang Akan Diganti (gunakan kurung kurawal):</label>
+                        <input type="text" id="templateKeyword" value="https://{LINK GAMBAR}" placeholder="{LINK_GAMBAR}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 10px;">
+                        <p class="help-text">Contoh: {LINK_GAMBAR}, {NAMA_FILE}, {EMAIL}. Kata kunci ini akan diganti dengan daftar di bawah.</p>
+                    </div>
+                    
+                    <div class="filename-pattern">
+                        <label><strong>Pola Nama File:</strong></label>
+                        <input type="text" id="filenamePattern" value="{SLUGRANDOM}.html" placeholder="contoh: {SLUGRANDOM}.html">
+                        <div class="filename-example">
+                            <strong>Variabel yang bisa digunakan:</strong><br>
+                            • <code>{INDEX}</code> - Nomor urut (1, 2, 3, ...)<br>
+                            • <code>{KEYWORD}</code> - Nilai pengganti (diambil dari kolom Nama File)<br>
+                            • <code>{SLUGRANDOM}</code> - 6 karakter acak (huruf besar/kecil + angka)<br>
+                            • <code>{DATE}</code> - Tanggal saat ini (YYYY-MM-DD)<br>
+                            • <code>{TIME}</code> - Waktu saat ini (HH-MM)
+                        </div>
+                    </div>
+                    
+                    <div class="replacements-container">
+                        <h3 class="section-title">Daftar Penggantian <span id="replacementCount" class="counter">3</span></h3>
+                        <div class="help-text">
+                            <strong>Kolom 1:</strong> Nilai pengganti untuk {LINK_GAMBAR}<br>
+                            <strong>Kolom 2:</strong> Nama file (untuk {NAMA_FILE} dan nama file hasil)
+                        </div>
+                        
+                        <div id="replacementsList">
+                            <!-- Item penggantian akan ditambahkan di sini secara dinamis -->
+                        </div>
+                        
+                        <div class="controls">
+                            <button id="addReplacement" class="button-secondary">+ Tambah Baris</button>
+                            <button id="processBtn">Proses Penggantian</button>
+                            <button id="clearAllBtn" class="button-danger">Hapus Semua</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="output-section">
+                    <div class="mode-selector">
+                        <button class="mode-btn active" data-mode="single">Tampilan Tunggal</button>
+                        <button class="mode-btn" data-mode="multiple">Tampilan Multiple</button>
+                    </div>
+                    
+                    <!-- Mode Single Output -->
+                    <div id="singleOutput" class="output-mode active">
+                        <h3 class="section-title">Hasil HTML (Tunggal)</h3>
+                        <textarea id="htmlOutput" placeholder="Hasil HTML yang telah diproses akan muncul di sini..." readonly></textarea>
+                        
+                        <div class="output-actions">
+                            <button id="copyBtn" class="button-success">Salin Hasil</button>
+                            <button id="clearBtn" class="button-secondary">Bersihkan</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Mode Multiple Output -->
+                    <div id="multipleOutput" class="output-mode">
+                        <h3 class="section-title">Hasil HTML (Multiple) <span id="multipleCount" class="counter">0</span></h3>
+                        <div class="results-container" id="resultsContainer">
+                            <!-- Kartu hasil akan ditampilkan di sini -->
+                        </div>
+                        
+                        <div class="bulk-actions">
+                            <button id="copyAllBtn" class="button-success">Salin Semua</button>
+                            <button id="downloadAllSeparateBtn" class="button-warning">Unduh File Terpisah</button>
+                            <button id="downloadZipBtn" class="button-warning">Unduh sebagai ZIP</button>
+                        </div>
+                        
+                        <!-- Section untuk download individual -->
+                        <div class="download-individual-section">
+                            <h4>Unduh File Individual:</h4>
+                            <div class="file-list" id="fileList">
+                                <!-- Daftar file akan ditampilkan di sini -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="download-options">
+                        <h4>Unduh Hasil:</h4>
+                        <div class="download-buttons">
+                            <button id="downloadHtml">Unduh sebagai .html (Tunggal)</button>
+                            <button id="downloadTxt">Unduh sebagai .txt (Tunggal)</button>
+                            <button id="downloadMultipleHtml">Unduh Semua dalam Satu File</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 2: Google Drive Converter (100 Links) -->
+        <div id="drive-converter" class="tab-content">
+            <div class="main-content">
+                <div class="input-section">
+                    <h3 class="section-title">Konverter Link Google Drive (1-100 Links)</h3>
+                    <div class="drive-info">
+                        <p><strong>Fitur:</strong> Konversi 1-100 link Google Drive menjadi format thumbnail sekaligus. Copy hasil satu per satu atau semua sekaligus.</p>
+                    </div>
+                    
+                    <div class="size-selector">
+                        <h4>Pilih Ukuran Thumbnail:</h4>
+                        <button class="size-btn active" data-size="w500">w500 (Kecil)</button>
+                        <button class="size-btn" data-size="w1000">w1000 (Sedang)</button>
+                        <button class="size-btn" data-size="w2000">w2000 (Besar)</button>
+                        <button class="size-btn" data-size="w4000">w4000 (HD)</button>
+                        <button class="size-btn" data-size="custom">Custom</button>
+                    </div>
+                    
+                    <div id="customSizeContainer" style="display: none; margin-top: 10px;">
+                        <input type="text" id="customSize" placeholder="Contoh: w800, w1200" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                        <p class="help-text">Masukkan ukuran custom (contoh: w800, w1200, w2500)</p>
+                    </div>
+                    
+                    <div class="drive-input-area">
+                        <h4>Link Google Drive <span id="linkCount" class="counter">0</span></h4>
+                        <p class="help-text">Tempel link Google Drive (1-100 links). Satu link per baris atau dipisah koma.</p>
+                        <textarea id="batchDriveLinks" class="batch-input" placeholder="Tempel 1-100 link Google Drive di sini...
+                        "></textarea>
+                        
+                        <div class="controls">
+                            <button id="convertBatchBtn" class="button-success">Konversi Semua Link</button>
+                            <button id="clearBatchBtn" class="button-secondary">Bersihkan</button>
+                            <button id="validateLinksBtn" class="button-info">Validasi Links</button>
+                        </div>
+                        
+                        <div class="progress-container" id="progressContainer">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="progress-text" id="progressText"></div>
+                    </div>
+                </div>
+                
+                <div class="output-section">
+                    <h3 class="section-title">Hasil Konversi <span id="convertedCount" class="counter">0</span></h3>
+                    
+                    <!-- Single Conversion Result -->
+                    <div id="conversionResult" class="converted-result" style="display: none;">
+                        <div class="converted-url" id="convertedUrl"></div>
+                        <div class="output-actions">
+                            <button id="copyConvertedBtn" class="button-success">Salin Link</button>
+                            <button id="testPreviewBtn" class="button-secondary">Test Preview</button>
+                        </div>
+                        <div class="converted-preview" id="previewContainer"></div>
+                    </div>
+                    
+                    <!-- Batch Results -->
+                    <div id="batchResult">
+                        <div class="batch-result" id="batchResultList">
+                            <!-- Hasil batch akan ditampilkan di sini -->
+                            <div style="text-align: center; padding: 30px; color: #999;">
+                                <p>Hasil konversi akan muncul di sini.</p>
+                                <p>Konversi hingga 100 link sekaligus!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bulk-actions" style="margin-top: 20px;">
+                            <button id="copyAllBatchBtn" class="button-success">Salin Semua Hasil</button>
+                            <button id="copyOnlyConvertedBtn" class="button-info">Salin Hanya Link Thumbnail</button>
+                            <button id="downloadBatchTxtBtn" class="button-warning">Unduh sebagai .txt</button>
+                            <button id="downloadBatchHtmlBtn" class="button-warning">Unduh sebagai .html</button>
+                        </div>
+                        
+                        <div class="drive-info" style="margin-top: 20px;">
+                            <p><strong>Format Hasil:</strong> <code>https://drive.google.com/thumbnail?id=FILE_ID&sz=UKURAN</code></p>
+                            <p><strong>Contoh:</strong> <code>https://drive.google.com/thumbnail?id=1zyGMPOZaryAio5v4KIPinuiFMq6xELQI&sz=w2000</code></p>
+                            <p><strong>Catatan:</strong> Maksimal per konversi. Link yang tidak valid akan ditandai dengan status ERROR.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>BAMZ DEV &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== VARIABLES & INITIALIZATION ====================
+        
+        // Tab management
+        let currentTab = 'html-generator';
+        
+        // HTML Generator variables
+        let replacements = [
+            { value: "https://example.com/gambar1.jpg", filename: "gambar-1" },
+            { value: "https://example.com/gambar2.jpg", filename: "gambar-2" },
+            { value: "https://example.com/gambar3.jpg", filename: "gambar-3" }
+        ];
+        
+        let currentMode = 'single';
+        let allResults = [];
+        
+        // Google Drive Converter variables
+        let currentSize = 'w2000';
+        let customSize = '';
+        let batchResults = [];
+        let convertedLinks = [];
+        
+        // ==================== DOM ELEMENTS ====================
+        
+        // Tab elements
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // HTML Generator elements
+        const htmlInput = document.getElementById('htmlInput');
+        const htmlOutput = document.getElementById('htmlOutput');
+        const templateKeyword = document.getElementById('templateKeyword');
+        const filenamePattern = document.getElementById('filenamePattern');
+        const replacementsList = document.getElementById('replacementsList');
+        const replacementCount = document.getElementById('replacementCount');
+        const addReplacementBtn = document.getElementById('addReplacement');
+        const processBtn = document.getElementById('processBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const downloadHtmlBtn = document.getElementById('downloadHtml');
+        const downloadTxtBtn = document.getElementById('downloadTxt');
+        const downloadMultipleHtmlBtn = document.getElementById('downloadMultipleHtml');
+        const downloadAllSeparateBtn = document.getElementById('downloadAllSeparateBtn');
+        const downloadZipBtn = document.getElementById('downloadZipBtn');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const singleOutput = document.getElementById('singleOutput');
+        const multipleOutput = document.getElementById('multipleOutput');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const multipleCount = document.getElementById('multipleCount');
+        const fileList = document.getElementById('fileList');
+        
+        // Google Drive Converter elements
+        const sizeButtons = document.querySelectorAll('.size-btn');
+        const customSizeContainer = document.getElementById('customSizeContainer');
+        const customSizeInput = document.getElementById('customSize');
+        const batchDriveLinks = document.getElementById('batchDriveLinks');
+        const convertBatchBtn = document.getElementById('convertBatchBtn');
+        const clearBatchBtn = document.getElementById('clearBatchBtn');
+        const validateLinksBtn = document.getElementById('validateLinksBtn');
+        const batchResultList = document.getElementById('batchResultList');
+        const copyAllBatchBtn = document.getElementById('copyAllBatchBtn');
+        const copyOnlyConvertedBtn = document.getElementById('copyOnlyConvertedBtn');
+        const downloadBatchTxtBtn = document.getElementById('downloadBatchTxtBtn');
+        const downloadBatchHtmlBtn = document.getElementById('downloadBatchHtmlBtn');
+        const linkCount = document.getElementById('linkCount');
+        const convertedCount = document.getElementById('convertedCount');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        function generateSlugRandom() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+        
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function copyToClipboard(text, button = null) {
+            navigator.clipboard.writeText(text).then(() => {
+                if (!button) {
+                    alert('Berhasil disalin ke clipboard!');
+                }
+            }).catch(err => {
+                console.error('Gagal menyalin: ', err);
+                alert('Gagal menyalin. Silakan coba lagi.');
+            });
+        }
+        
+        function downloadFile(filename, content, type) {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // ==================== TAB MANAGEMENT ====================
+        
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            tabButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            
+            tabContents.forEach(content => {
+                content.classList.toggle('active', content.id === tabId);
+            });
+        }
+        
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                switchTab(this.dataset.tab);
+            });
+        });
+        
+        // ==================== HTML GENERATOR FUNCTIONS ====================
+        
+        function renderReplacements() {
+            replacementsList.innerHTML = '';
+            
+            replacements.forEach((replacement, index) => {
+                const replacementRow = document.createElement('div');
+                replacementRow.className = 'replacement-row';
+                
+                replacementRow.innerHTML = `
+                    <div>
+                        <input type="text" class="replacement-input" data-index="${index}" data-type="value" 
+                               value="${replacement.value}" placeholder="Nilai pengganti untuk {LINK_GAMBAR}">
+                    </div>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" class="replacement-input" data-index="${index}" data-type="filename" 
+                               value="${replacement.filename}" placeholder="Nama file" style="flex: 1;">
+                        <button class="remove-replacement" data-index="${index}" style="width: 40px; background: #ea4335; color: white;">×</button>
+                    </div>
+                `;
+                
+                replacementsList.appendChild(replacementRow);
+            });
+            
+            // Update counter
+            replacementCount.textContent = replacements.length;
+            
+            // Add event listeners
+            document.querySelectorAll('.replacement-input').forEach(input => {
+                input.addEventListener('input', updateReplacement);
+            });
+            
+            document.querySelectorAll('.remove-replacement').forEach(button => {
+                button.addEventListener('click', removeReplacement);
+            });
+        }
+        
+        function updateReplacement(e) {
+            const index = parseInt(e.target.dataset.index);
+            const type = e.target.dataset.type;
+            const value = e.target.value;
+            
+            if (type === 'value') {
+                replacements[index].value = value;
+            } else if (type === 'filename') {
+                replacements[index].filename = value;
+            }
+        }
+        
+        function removeReplacement(e) {
+            const index = parseInt(e.target.dataset.index);
+            replacements.splice(index, 1);
+            renderReplacements();
+        }
+        
+        function addReplacement() {
+            replacements.push({ value: '', filename: `file-${replacements.length + 1}` });
+            renderReplacements();
+        }
+        
+        // FIX: Fungsi clearAllReplacements yang benar
+        function clearAllReplacements() {
+            if (replacements.length === 0) {
+                alert('Daftar penggantian sudah kosong!');
+                return;
+            }
+            
+            if (confirm(`Yakin ingin menghapus semua daftar penggantian? (${replacements.length} baris)`)) {
+                replacements = [];
+                renderReplacements();
+                alert('Semua daftar penggantian telah dihapus.');
+            }
+        }
+        
+        function processReplacements() {
+            const htmlTemplate = htmlInput.value;
+            const keyword = templateKeyword.value.trim();
+            
+            if (!htmlTemplate.trim()) {
+                alert('Masukkan kode HTML terlebih dahulu!');
+                return;
+            }
+            
+            if (!keyword) {
+                alert('Masukkan kata kunci yang akan diganti!');
+                return;
+            }
+            
+            const validReplacements = replacements.filter(r => r.value.trim() !== '');
+            
+            if (validReplacements.length === 0) {
+                alert('Tambahkan minimal satu nilai pengganti!');
+                return;
+            }
+            
+            allResults = [];
+            
+            validReplacements.forEach((replacement, index) => {
+                let resultHtml = htmlTemplate;
+                
+                const regex = new RegExp(escapeRegExp(keyword), 'g');
+                resultHtml = resultHtml.replace(regex, replacement.value);
+                
+                const filenameRegex = new RegExp(escapeRegExp('{NAMA_FILE}'), 'g');
+                resultHtml = resultHtml.replace(filenameRegex, replacement.filename);
+                
+                const filename = generateFilename(replacement.filename, index + 1);
+                
+                allResults.push({
+                    id: index + 1,
+                    value: replacement.value,
+                    filename: replacement.filename,
+                    generatedFilename: filename,
+                    html: resultHtml
+                });
+            });
+            
+            if (allResults.length > 0) {
+                htmlOutput.value = allResults[0].html;
+            }
+            
+            renderMultipleResults();
+            multipleCount.textContent = allResults.length;
+            renderFileList();
+            
+            alert(`Berhasil membuat ${allResults.length} hasil!`);
+        }
+        
+        function generateFilename(baseName, index) {
+            let pattern = filenamePattern.value.trim();
+            
+            if (!pattern) {
+                pattern = '{SLUGRANDOM}.html';
+            }
+            
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
+            const slugRandom = generateSlugRandom();
+            
+            pattern = pattern.replace(/{INDEX}/g, index.toString().padStart(2, '0'));
+            pattern = pattern.replace(/{KEYWORD}/g, baseName);
+            pattern = pattern.replace(/{SLUGRANDOM}/g, slugRandom);
+            pattern = pattern.replace(/{DATE}/g, dateStr);
+            pattern = pattern.replace(/{TIME}/g, timeStr.split(':')[0] + '-' + timeStr.split(':')[1]);
+            
+            if (!pattern.includes('.html') && !pattern.includes('.txt')) {
+                pattern += '.html';
+            }
+            
+            return pattern;
+        }
+        
+        function renderMultipleResults() {
+            resultsContainer.innerHTML = '';
+            
+            allResults.forEach(result => {
+                const resultCard = document.createElement('div');
+                resultCard.className = 'result-card';
+                
+                const previewContent = result.html.length > 200 
+                    ? result.html.substring(0, 200) + '...' 
+                    : result.html;
+                
+                resultCard.innerHTML = `
+                    <div class="result-header">
+                        <div class="result-title">Hasil ${result.id}: ${result.generatedFilename}</div>
+                        <div>
+                            <button class="download-file-btn" data-id="${result.id}" style="margin-right: 5px;">Unduh</button>
+                            <button class="copy-result-btn" data-id="${result.id}">Salin</button>
+                        </div>
+                    </div>
+                    <div class="result-content">${escapeHtml(previewContent)}</div>
+                    <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                        Pengganti: <strong>${escapeHtml(result.value)}</strong><br>
+                        Nama file: <strong>${escapeHtml(result.filename)}</strong>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultCard);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.copy-result-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const result = allResults.find(r => r.id === id);
+                    
+                    if (result) {
+                        copyToClipboard(result.html, this);
+                        this.textContent = 'Tersalin!';
+                        setTimeout(() => {
+                            this.textContent = 'Salin';
+                        }, 2000);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.download-file-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const result = allResults.find(r => r.id === id);
+                    
+                    if (result) {
+                        downloadSingleFile(result);
+                    }
+                });
+            });
+        }
+        
+        function renderFileList() {
+            fileList.innerHTML = '';
+            
+            allResults.forEach(result => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                fileItem.innerHTML = `
+                    <div>
+                        <strong>${result.generatedFilename}</strong><br>
+                        <small>Pengganti: ${escapeHtml(result.value)}</small>
+                    </div>
+                    <div>
+                        <button class="download-file-btn" data-id="${result.id}">Unduh</button>
+                    </div>
+                `;
+                
+                fileList.appendChild(fileItem);
+            });
+            
+            document.querySelectorAll('.download-file-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const result = allResults.find(r => r.id === id);
+                    
+                    if (result) {
+                        downloadSingleFile(result);
+                    }
+                });
+            });
+        }
+        
+        function downloadSingleFile(result) {
+            let extension = '.html';
+            if (result.generatedFilename.includes('.txt')) {
+                extension = '.txt';
+            }
+            
+            let filename = result.generatedFilename;
+            if (!filename.endsWith('.html') && !filename.endsWith('.txt')) {
+                filename += extension;
+            }
+            
+            downloadFile(filename, result.html, extension === '.html' ? 'text/html' : 'text/plain');
+        }
+        
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            modeButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            
+            if (mode === 'single') {
+                singleOutput.classList.add('active');
+                multipleOutput.classList.remove('active');
+            } else {
+                singleOutput.classList.remove('active');
+                multipleOutput.classList.add('active');
+            }
+        }
+        
+        // ==================== GOOGLE DRIVE CONVERTER FUNCTIONS ====================
+        
+        function setSize(size) {
+            currentSize = size;
+            
+            sizeButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.size === size);
+            });
+            
+            customSizeContainer.style.display = size === 'custom' ? 'block' : 'none';
+        }
+        
+        function extractFileId(driveLink) {
+            driveLink = driveLink.trim();
+            
+            // Pattern 1: /file/d/FILE_ID/view
+            let match = driveLink.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            
+            // Pattern 2: /open?id=FILE_ID
+            match = driveLink.match(/\/open\?id=([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            
+            // Pattern 3: /uc?id=FILE_ID
+            match = driveLink.match(/\/uc\?id=([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            
+            // Pattern 4: Already a thumbnail link
+            match = driveLink.match(/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            
+            // Pattern 5: FILE_ID directly (if user pastes just the ID)
+            if (/^[a-zA-Z0-9_-]{20,}$/.test(driveLink)) {
+                return driveLink;
+            }
+            
+            return null;
+        }
+        
+        function convertDriveLink(driveLink) {
+            const fileId = extractFileId(driveLink);
+            
+            if (!fileId) {
+                return {
+                    success: false,
+                    error: 'Link tidak valid',
+                    original: driveLink,
+                    converted: null
+                };
+            }
+            
+            let size = currentSize;
+            if (currentSize === 'custom') {
+                size = customSizeInput.value.trim();
+                if (!size || !size.startsWith('w')) {
+                    return {
+                        success: false,
+                        error: 'Ukuran custom tidak valid',
+                        original: driveLink,
+                        converted: null
+                    };
+                }
+            }
+            
+            const convertedUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=${size}`;
+            
+            return {
+                success: true,
+                error: null,
+                original: driveLink,
+                converted: convertedUrl,
+                fileId: fileId,
+                size: size
+            };
+        }
+        
+        function updateLinkCount() {
+            const text = batchDriveLinks.value.trim();
+            if (!text) {
+                linkCount.textContent = '0';
+                return;
+            }
+            
+            const links = text.split(/[\n,]+/).map(link => link.trim()).filter(link => link.length > 0);
+            linkCount.textContent = links.length;
+            
+            if (links.length > 100) {
+                linkCount.style.backgroundColor = '#ea4335';
+                linkCount.style.color = 'white';
+            } else {
+                linkCount.style.backgroundColor = '#e8f0fe';
+                linkCount.style.color = '#1a73e8';
+            }
+        }
+        
+        function validateLinks() {
+            const text = batchDriveLinks.value.trim();
+            if (!text) {
+                alert('Masukkan link terlebih dahulu!');
+                return;
+            }
+            
+            const links = text.split(/[\n,]+/).map(link => link.trim()).filter(link => link.length > 0);
+            
+            if (links.length > 100) {
+                alert(`⚠️ Warning: Anda memasukkan ${links.length} link (maksimal 100). Link kelebihan akan diabaikan.`);
+            }
+            
+            let validCount = 0;
+            let invalidCount = 0;
+            
+            links.forEach(link => {
+                const fileId = extractFileId(link);
+                if (fileId) {
+                    validCount++;
+                } else {
+                    invalidCount++;
+                }
+            });
+            
+            alert(`Hasil Validasi:\n✅ ${validCount} link valid\n❌ ${invalidCount} link tidak valid\n📊 Total: ${links.length} link`);
+        }
+        
+        async function convertBatchDriveLinks() {
+            const text = batchDriveLinks.value.trim();
+            if (!text) {
+                alert('Masukkan link Google Drive terlebih dahulu!');
+                return;
+            }
+            
+            const links = text.split(/[\n,]+/)
+                .map(link => link.trim())
+                .filter(link => link.length > 0)
+                .slice(0, 100);
+            
+            if (links.length === 0) {
+                alert('Tidak ada link yang valid!');
+                return;
+            }
+            
+            if (links.length > 100) {
+                alert(`Anda memasukkan ${links.length} link. Hanya 100 link pertama yang akan diproses.`);
+            }
+            
+            // Reset results
+            batchResults = [];
+            convertedLinks = [];
+            
+            // Show progress
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressText.textContent = `Memproses 0 dari ${links.length} link...`;
+            
+            // Process links with progress
+            for (let i = 0; i < links.length; i++) {
+                const link = links[i];
+                const result = convertDriveLink(link);
+                batchResults.push(result);
+                
+                if (result.success) {
+                    convertedLinks.push(result.converted);
+                }
+                
+                // Update progress
+                const progress = ((i + 1) / links.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `Memproses ${i + 1} dari ${links.length} link...`;
+                
+                // Small delay to show progress
+                await new Promise(resolve => setTimeout(resolve, 10));
+            }
+            
+            // Hide progress
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+                progressBar.style.width = '0%';
+            }, 500);
+            
+            // Show results
+            showBatchResults();
+            
+            // Update count
+            convertedCount.textContent = convertedLinks.length;
+            
+            // Show summary
+            const successCount = batchResults.filter(r => r.success).length;
+            const errorCount = batchResults.filter(r => !r.success).length;
+            
+            alert(`✅ Konversi selesai!\n\n📊 Hasil:\n✅ ${successCount} link berhasil dikonversi\n❌ ${errorCount} link gagal\n📋 Total diproses: ${links.length} link`);
+        }
+        
+        function showBatchResults() {
+            batchResultList.innerHTML = '';
+            
+            if (batchResults.length === 0) {
+                batchResultList.innerHTML = `
+                    <div style="text-align: center; padding: 30px; color: #999;">
+                        <p>Tidak ada hasil untuk ditampilkan.</p>
+                        <p>Konversi link terlebih dahulu.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            batchResults.forEach((result, index) => {
+                const batchItem = document.createElement('div');
+                batchItem.className = 'batch-item';
+                
+                const statusClass = result.success ? 'status-success' : 'status-error';
+                const statusText = result.success ? 'BERHASIL' : 'ERROR';
+                const errorMsg = result.error ? ` (${result.error})` : '';
+                
+                batchItem.innerHTML = `
+                    <div class="original-url">
+                        <strong>#${index + 1}</strong> - ${escapeHtml(result.original)}
+                    </div>
+                    ${result.success ? 
+                        `<div class="converted-url-batch">${escapeHtml(result.converted)}</div>` :
+                        `<div style="color: #ea4335; font-weight: bold;">GAGAL: ${escapeHtml(result.error || 'Link tidak valid')}</div>`
+                    }
+                    <div class="batch-actions">
+                        <span class="link-status ${statusClass}">${statusText}${errorMsg}</span>
+                        ${result.success ? 
+                            `<button class="batch-action-btn copy-single-btn" data-index="${index}" style="background: #34a853; color: white;">Salin</button>
+                             <button class="batch-action-btn test-single-btn" data-index="${index}" style="background: #1a73e8; color: white;">Test</button>` :
+                            `<button class="batch-action-btn" style="background: #ea4335; color: white;" disabled>Invalid</button>`
+                        }
+                    </div>
+                `;
+                
+                batchResultList.appendChild(batchItem);
+            });
+            
+            // Add event listeners for individual buttons
+            document.querySelectorAll('.copy-single-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const result = batchResults[index];
+                    
+                    if (result && result.success) {
+                        copyToClipboard(result.converted);
+                        
+                        // Visual feedback
+                        const originalText = this.textContent;
+                        this.textContent = 'Tersalin!';
+                        this.style.background = '#2e8b47';
+                        
+                        setTimeout(() => {
+                            this.textContent = originalText;
+                            this.style.background = '#34a853';
+                        }, 2000);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.test-single-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const result = batchResults[index];
+                    
+                    if (result && result.success) {
+                        window.open(result.converted, '_blank');
+                    }
+                });
+            });
+        }
+        
+        function copyAllBatchResults() {
+            if (convertedLinks.length === 0) {
+                alert('Tidak ada hasil yang berhasil dikonversi!');
+                return;
+            }
+            
+            let allText = 'HASIL KONVERSI LINK GOOGLE DRIVE\n';
+            allText += '==================================\n\n';
+            
+            batchResults.forEach((result, index) => {
+                allText += `Link #${index + 1}:\n`;
+                allText += `Original: ${result.original}\n`;
+                
+                if (result.success) {
+                    allText += `Converted: ${result.converted}\n`;
+                    allText += `Status: ✅ BERHASIL\n`;
+                } else {
+                    allText += `Status: ❌ GAGAL (${result.error})\n`;
+                }
+                
+                allText += '\n' + '─'.repeat(50) + '\n\n';
+            });
+            
+            copyToClipboard(allText);
+            alert(`Berhasil menyalin ${batchResults.length} hasil konversi!`);
+        }
+        
+        function copyOnlyConvertedLinks() {
+            if (convertedLinks.length === 0) {
+                alert('Tidak ada link thumbnail yang berhasil dikonversi!');
+                return;
+            }
+            
+            const linksText = convertedLinks.join('\n');
+            copyToClipboard(linksText);
+            alert(`Berhasil menyalin ${convertedLinks.length} link thumbnail!`);
+        }
+        
+        function downloadBatchResultsAsTxt() {
+            if (batchResults.length === 0) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            
+            let content = 'HASIL KONVERSI LINK GOOGLE DRIVE\n';
+            content += '==================================\n\n';
+            content += `Tanggal: ${new Date().toLocaleString()}\n`;
+            content += `Ukuran thumbnail: ${currentSize === 'custom' ? customSizeInput.value : currentSize}\n`;
+            content += `Total link diproses: ${batchResults.length}\n`;
+            content += `Berhasil dikonversi: ${convertedLinks.length}\n`;
+            content += `Gagal dikonversi: ${batchResults.length - convertedLinks.length}\n\n`;
+            content += '='.repeat(60) + '\n\n';
+            
+            batchResults.forEach((result, index) => {
+                content += `LINK #${index + 1}\n`;
+                content += `Original: ${result.original}\n`;
+                
+                if (result.success) {
+                    content += `Converted: ${result.converted}\n`;
+                    content += `File ID: ${result.fileId}\n`;
+                    content += `Size: ${result.size}\n`;
+                    content += 'Status: ✅ BERHASIL\n';
+                } else {
+                    content += `Status: ❌ GAGAL\n`;
+                    content += `Error: ${result.error}\n`;
+                }
+                
+                content += '\n' + '-'.repeat(40) + '\n\n';
+            });
+            
+            const filename = `drive-conversions-${new Date().toISOString().split('T')[0]}.txt`;
+            downloadFile(filename, content, 'text/plain');
+        }
+        
+        function downloadBatchResultsAsHtml() {
+            if (batchResults.length === 0) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            
+            let content = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Hasil Konversi Google Drive Links</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #1a73e8; }
+        .result { margin: 15px 0; padding: 15px; border-left: 4px solid #1a73e8; background: #f8f9fa; }
+        .success { border-color: #34a853; }
+        .error { border-color: #ea4335; }
+        .link { font-family: monospace; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <h1>Hasil Konversi Google Drive Links</h1>
+    <p><strong>Tanggal:</strong> ${new Date().toLocaleString()}</p>
+    <p><strong>Ukuran thumbnail:</strong> ${currentSize === 'custom' ? customSizeInput.value : currentSize}</p>
+    <p><strong>Total link:</strong> ${batchResults.length}</p>
+    <p><strong>Berhasil:</strong> ${convertedLinks.length}</p>
+    <p><strong>Gagal:</strong> ${batchResults.length - convertedLinks.length}</p>
+    <hr>
+`;
+            
+            batchResults.forEach((result, index) => {
+                const statusClass = result.success ? 'success' : 'error';
+                const statusIcon = result.success ? '✅' : '❌';
+                
+                content += `
+    <div class="result ${statusClass}">
+        <h3>Link #${index + 1} ${statusIcon}</h3>
+        <p><strong>Original:</strong><br><span class="link">${escapeHtml(result.original)}</span></p>`;
+                
+                if (result.success) {
+                    content += `
+        <p><strong>Converted:</strong><br><span class="link">${escapeHtml(result.converted)}</span></p>
+        <p><strong>File ID:</strong> ${escapeHtml(result.fileId)}</p>
+        <p><strong>Size:</strong> ${escapeHtml(result.size)}</p>`;
+                } else {
+                    content += `
+        <p><strong>Error:</strong> ${escapeHtml(result.error)}</p>`;
+                }
+                
+                content += `
+    </div>
+    <hr>`;
+            });
+            
+            content += `
+</body>
+</html>`;
+            
+            const filename = `drive-conversions-${new Date().toISOString().split('T')[0]}.html`;
+            downloadFile(filename, content, 'text/html');
+        }
+        
+        // ==================== EVENT LISTENERS ====================
+        
+        // HTML Generator events
+        addReplacementBtn.addEventListener('click', addReplacement);
+        processBtn.addEventListener('click', processReplacements);
+        // FIX: Event listener untuk tombol "Hapus Semua"
+        clearAllBtn.addEventListener('click', clearAllReplacements);
+        copyBtn.addEventListener('click', () => {
+            if (!htmlOutput.value.trim()) {
+                alert('Tidak ada hasil untuk disalin!');
+                return;
+            }
+            copyToClipboard(htmlOutput.value);
+        });
+        clearBtn.addEventListener('click', () => {
+            htmlOutput.value = '';
+            allResults = [];
+            resultsContainer.innerHTML = '';
+            fileList.innerHTML = '';
+            multipleCount.textContent = '0';
+        });
+        copyAllBtn.addEventListener('click', () => {
+            if (allResults.length === 0) {
+                alert('Tidak ada hasil untuk disalin!');
+                return;
+            }
+            
+            let allText = '';
+            allResults.forEach(result => {
+                allText += `=== HASIL ${result.id} ===\n`;
+                allText += `Nama File: ${result.generatedFilename}\n`;
+                allText += `Pengganti: ${result.value}\n\n`;
+                allText += `${result.html}\n\n`;
+                allText += '='.repeat(50) + '\n\n';
+            });
+            
+            copyToClipboard(allText);
+        });
+        
+        downloadHtmlBtn.addEventListener('click', () => {
+            if (!htmlOutput.value.trim()) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            const slugRandom = generateSlugRandom();
+            downloadFile(`${slugRandom}.html`, htmlOutput.value, 'text/html');
+        });
+        
+        downloadTxtBtn.addEventListener('click', () => {
+            if (!htmlOutput.value.trim()) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            const slugRandom = generateSlugRandom();
+            downloadFile(`${slugRandom}.txt`, htmlOutput.value, 'text/plain');
+        });
+        
+        downloadMultipleHtmlBtn.addEventListener('click', () => {
+            if (allResults.length === 0) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            
+            let allContent = '';
+            allResults.forEach(result => {
+                allContent += `<!-- File: ${result.generatedFilename} -->\n`;
+                allContent += `<!-- Pengganti: ${result.value} -->\n`;
+                allContent += result.html;
+                allContent += '\n\n' + '='.repeat(80) + '\n\n';
+            });
+            
+            const slugRandom = generateSlugRandom();
+            downloadFile(`${slugRandom}.html`, allContent, 'text/html');
+        });
+        
+        downloadAllSeparateBtn.addEventListener('click', () => {
+            if (allResults.length === 0) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            
+            alert(`Mengunduh ${allResults.length} file secara terpisah...`);
+            
+            let index = 0;
+            function downloadNext() {
+                if (index >= allResults.length) return;
+                
+                const result = allResults[index];
+                downloadSingleFile(result);
+                index++;
+                
+                if (index < allResults.length) {
+                    setTimeout(downloadNext, 300);
+                }
+            }
+            
+            downloadNext();
+        });
+        
+        downloadZipBtn.addEventListener('click', () => {
+            if (allResults.length === 0) {
+                alert('Tidak ada hasil untuk diunduh!');
+                return;
+            }
+            
+            let zipContent = `ARSIP HASIL PENGGAntIAN HTML\n`;
+            zipContent += `Tanggal: ${new Date().toLocaleDateString()}\n`;
+            zipContent += `Jumlah File: ${allResults.length}\n`;
+            zipContent += '='.repeat(60) + '\n\n';
+            
+            allResults.forEach(result => {
+                zipContent += `FILE: ${result.generatedFilename}\n`;
+                zipContent += `UKURAN: ${result.html.length} karakter\n`;
+                zipContent += `PENGGANTI: ${result.value}\n`;
+                zipContent += '-' .repeat(40) + '\n';
+                zipContent += result.html;
+                zipContent += '\n\n' + '='.repeat(60) + '\n\n';
+            });
+            
+            const slugRandom = generateSlugRandom();
+            const filename = `${slugRandom}.txt`;
+            downloadFile(filename, zipContent, 'text/plain');
+        });
+        
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const mode = this.dataset.mode;
+                switchMode(mode);
+            });
+        });
+        
+        // Google Drive Converter events
+        sizeButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                setSize(this.dataset.size);
+            });
+        });
+        
+        batchDriveLinks.addEventListener('input', updateLinkCount);
+        
+        validateLinksBtn.addEventListener('click', validateLinks);
+        
+        convertBatchBtn.addEventListener('click', convertBatchDriveLinks);
+        
+        clearBatchBtn.addEventListener('click', () => {
+            batchDriveLinks.value = '';
+            batchResultList.innerHTML = `
+                <div style="text-align: center; padding: 30px; color: #999;">
+                    <p>Hasil konversi akan muncul di sini.</p>
+                    <p>Konversi hingga 100 link sekaligus!</p>
+                </div>
+            `;
+            linkCount.textContent = '0';
+            convertedCount.textContent = '0';
+        });
+        
+        copyAllBatchBtn.addEventListener('click', copyAllBatchResults);
+        
+        copyOnlyConvertedBtn.addEventListener('click', copyOnlyConvertedLinks);
+        
+        downloadBatchTxtBtn.addEventListener('click', downloadBatchResultsAsTxt);
+        
+        downloadBatchHtmlBtn.addEventListener('click', downloadBatchResultsAsHtml);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize HTML Generator
+            renderReplacements();
+            
+            // Initialize Google Drive Converter
+            setSize('w2000');
+            updateLinkCount();
+            progressContainer.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
